@@ -1,0 +1,13 @@
+# Конфигурация развёртывания Railway (https://docs.railway.app/reference/config-as-code)
+[build]
+builder = "nixpacks"
+
+[deploy]
+# gthread-воркеры с увеличенным таймаутом: запрос анализа синхронно ждёт Gemini.
+# GEMINI_TIMEOUT (120 c) — это ОБЩИЙ бюджет на обе попытки, поэтому 180 c > 120 c
+# гарантированно покрывает худший случай и воркер не будет убит.
+startCommand = "gunicorn run:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --worker-class gthread --timeout 180"
+healthcheckPath = "/"
+healthcheckTimeout = 30
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3

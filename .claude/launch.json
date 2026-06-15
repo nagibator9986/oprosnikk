@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "it-career-navigator",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["C:/Users/tleub/OneDrive/Desktop/Projects/ai oprosnik/run.py"],
+      "port": 5000
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="max-w-md mx-auto px-4 sm:px-6 py-16">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-glow p-8">
+    <h1 class="text-2xl font-extrabold text-center">Создать аккаунт</h1>
+    <p class="text-center text-slate-500 text-sm mt-1">Это займёт меньше минуты</p>
+
+    <form method="post" class="mt-6 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label class="block text-sm font-medium mb-1">Имя</label>
+        <input name="full_name" value="{{ full_name or '' }}" required autofocus
+               class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
+               placeholder="Как к вам обращаться">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Логин</label>
+        <input name="username" value="{{ username or '' }}" required minlength="3"
+               class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
+               placeholder="не короче 3 символов">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Email <span class="text-slate-400 font-normal">(необязательно)</span></label>
+        <input type="email" name="email" value="{{ email or '' }}"
+               class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
+               placeholder="you@example.com">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-medium mb-1">Пароль</label>
+          <input type="password" name="password" required minlength="6"
+                 class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
+                 placeholder="от 6 символов">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Повтор</label>
+          <input type="password" name="password2" required minlength="6"
+                 class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
+                 placeholder="ещё раз">
+        </div>
+      </div>
+      <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 transition">
+        Зарегистрироваться
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-slate-500 mt-6">
+      Уже есть аккаунт?
+      <a href="{{ url_for('auth.login') }}" class="text-brand-600 font-medium hover:underline">Войти</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

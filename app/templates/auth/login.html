@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Вход — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="max-w-md mx-auto px-4 sm:px-6 py-16">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-glow p-8">
+    <h1 class="text-2xl font-extrabold text-center">С возвращением 👋</h1>
+    <p class="text-center text-slate-500 text-sm mt-1">Войдите, чтобы продолжить</p>
+
+    <form method="post" class="mt-6 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label class="block text-sm font-medium mb-1">Логин</label>
+        <input name="username" value="{{ username or '' }}" required autofocus
+               class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
+               placeholder="admin">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Пароль</label>
+        <input type="password" name="password" required
+               class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
+               placeholder="••••••••">
+      </div>
+      <label class="flex items-center gap-2 text-sm text-slate-600">
+        <input type="checkbox" name="remember" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+        Запомнить меня
+      </label>
+      <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 transition">
+        Войти
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-slate-500 mt-6">
+      Нет аккаунта?
+      <a href="{{ url_for('auth.register') }}" class="text-brand-600 font-medium hover:underline">Зарегистрироваться</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Опросник — {{ app_name }}{% endblock %}
+
+{% set icons = {
+  'user':'👤','target':'🎯','code':'💻','star':'⭐','compass':'🧭',
+  'users':'👥','brain':'🧠','shield':'🛡️','calendar':'📅','message':'💬'
+} %}
+
+{% macro render_question(q) %}
+  <div class="rounded-xl p-1 -m-1" data-qid="{{ q.id }}" {% if q.required %}data-required="1"{% endif %}>
+    <label class="block font-semibold text-slate-800">
+      {{ q.label }}{% if q.required %}<span class="text-rose-500 ml-0.5">*</span>{% endif %}
+    </label>
+    {% if q.help %}<p class="text-sm text-slate-500 mt-1">{{ q.help }}</p>{% endif %}
+
+    <div class="mt-3">
+    {% if q.type == 'text' %}
+      <input type="text" name="{{ q.id }}" placeholder="{{ q.placeholder or '' }}"
+             class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+
+    {% elif q.type == 'textarea' %}
+      <textarea name="{{ q.id }}" rows="3" placeholder="{{ q.placeholder or '' }}"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition resize-y"></textarea>
+
+    {% elif q.type == 'select' %}
+      <select name="{{ q.id }}"
+              class="w-full rounded-xl border border-slate-300 px-4 py-3 bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+        <option value="">— выберите —</option>
+        {% for o in q.options %}<option value="{{ o }}">{{ o }}</option>{% endfor %}
+      </select>
+
+    {% elif q.type == 'radio' %}
+      <div class="grid gap-2">
+        {% for o in q.options %}
+          <label class="block cursor-pointer">
+            <input type="radio" name="{{ q.id }}" value="{{ o }}" class="peer sr-only">
+            <div class="px-4 py-3 rounded-xl border border-slate-300 text-sm hover:bg-slate-50 transition
+                        peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:ring-1 peer-checked:ring-brand-400 peer-checked:font-medium">
+              {{ o }}
+            </div>
+          </label>
+        {% endfor %}
+      </div>
+
+    {% elif q.type == 'checkbox' %}
+      <div class="grid sm:grid-cols-2 gap-2">
+        {% for o in q.options %}
+          <label class="block cursor-pointer">
+            <input type="checkbox" name="{{ q.id }}" value="{{ o }}" class="peer sr-only">
+            <div class="px-4 py-3 rounded-xl border border-slate-300 text-sm hover:bg-slate-50 transition flex items-center gap-2
+                        peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:ring-1 peer-checked:ring-brand-400
+                        peer-checked:[&>span:first-child]:bg-brand-600 peer-checked:[&>span:first-child]:border-brand-600">
+              <span class="w-4 h-4 rounded border border-slate-400 flex-shrink-0 transition flex items-center justify-center text-white text-xs">✓</span>
+              <span>{{ o }}</span>
+            </div>
+          </label>
+        {% endfor %}
+      </div>
+
+    {% elif q.type == 'scale' %}
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <span class="text-xs text-slate-500 sm:w-32 sm:text-right">{{ q.min_label }}</span>
+        <div class="flex gap-2">
+          {% for n in range(1, 6) %}
+            <label class="cursor-pointer">
+              <input type="radio" name="{{ q.id }}" value="{{ n }}" class="peer sr-only">
+              <div class="w-11 h-11 rounded-xl border border-slate-300 flex items-center justify-center font-semibold hover:bg-slate-50 transition
+                          peer-checked:bg-brand-600 peer-checked:text-white peer-checked:border-brand-600">{{ n }}</div>
+            </label>
+          {% endfor %}
+        </div>
+        <span class="text-xs text-slate-500 sm:w-32">{{ q.max_label }}</span>
+      </div>
+    {% endif %}
+    </div>
+  </div>
+{% endmacro %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 sm:px-6 py-8" x-data="{ step: 0, total: {{ sections|length }}, loading: false }">
+
+  <!-- Заголовок + прогресс -->
+  <div class="mb-6">
+    <div class="flex items-center justify-between text-sm text-slate-500 mb-2">
+      <span>Шаг <span class="font-semibold text-brand-700" x-text="step + 1"></span> из {{ sections|length }}</span>
+      <span x-text="Math.round((step + 1) / total * 100) + '%'"></span>
+    </div>
+    <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+      <div class="h-full bg-gradient-to-r from-brand-500 to-violet-600 transition-all duration-300"
+           :style="'width:' + ((step + 1) / total * 100) + '%'"></div>
+    </div>
+  </div>
+
+  <form method="post" @submit="if (!validateStep(step)) { $event.preventDefault(); } else { loading = true; }">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% for section in sections %}
+      <div x-show="step === {{ loop.index0 }}" data-step="{{ loop.index0 }}" x-cloak>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-start gap-3 pb-5 border-b border-slate-100">
+            <div class="text-3xl">{{ icons.get(section.icon, '📋') }}</div>
+            <div>
+              <h2 class="text-xl font-extrabold">{{ section.title }}</h2>
+              <p class="text-sm text-slate-500 mt-1">{{ section.description }}</p>
+            </div>
+          </div>
+          <div class="mt-6 space-y-6">
+            {% for q in section.questions %}
+              {{ render_question(q) }}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <!-- Навигация -->
+    <div class="mt-6 flex items-center justify-between gap-3">
+      <button type="button" x-show="step > 0" x-cloak
+              @click="step = Math.max(step - 1, 0); window.scrollTo({top:0, behavior:'smooth'})"
+              class="px-6 py-3 rounded-xl bg-white border border-slate-300 font-semibold hover:bg-slate-50 transition">
+        ← Назад
+      </button>
+      <div x-show="step === 0"></div>
+
+      <button type="button" x-show="step < total - 1"
+              @click="if (validateStep(step)) { step = Math.min(step + 1, total - 1); window.scrollTo({top:0, behavior:'smooth'}); }"
+              class="ml-auto px-8 py-3 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 transition shadow-glow">
+        Далее →
+      </button>
+
+      <button type="submit" x-show="step === total - 1" x-cloak
+              class="ml-auto px-8 py-3 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition shadow-glow">
+        🤖 Получить анализ
+      </button>
+    </div>
+
+    <p class="text-center text-xs text-slate-400 mt-4">
+      Поля со звёздочкой <span class="text-rose-500">*</span> обязательны. Остальное — по желанию,
+      но чем подробнее, тем точнее результат.
+    </p>
+  </form>
+
+  <!-- Оверлей загрузки -->
+  <div x-show="loading" x-cloak
+       class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center px-4">
+    <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl">
+      <div class="mx-auto w-14 h-14 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin"></div>
+      <h3 class="mt-5 text-lg font-bold">Анализируем ваши ответы…</h3>
+      <p class="mt-2 text-sm text-slate-500" x-data="{ msgs: [
+            'Изучаем ваши навыки и интересы…',
+            'Сопоставляем с IT-профессиями…',
+            'Учитываем ваши цели и страхи…',
+            'Формируем дорожную карту…'
+          ], i: 0 }"
+          x-init="setInterval(() => i = (i + 1) % msgs.length, 2200)"
+          x-text="msgs[i]"></p>
+      <p class="mt-4 text-xs text-slate-400">Это может занять до минуты — не закрывайте страницу.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Проверка обязательных вопросов текущего шага
+  function validateStep(step) {
+    const stepEl = document.querySelector('[data-step="' + step + '"]');
+    if (!stepEl) return true;
+    const groups = stepEl.querySelectorAll('[data-required="1"]');
+    for (const g of groups) {
+      const name = g.getAttribute('data-qid');
+      const inputs = g.querySelectorAll('[name="' + name + '"]');
+      let filled = false;
+      inputs.forEach(function (inp) {
+        if (inp.type === 'radio' || inp.type === 'checkbox') {
+          if (inp.checked) filled = true;
+        } else if (inp.value && inp.value.trim()) {
+          filled = true;
+        }
+      });
+      if (!filled) {
+        g.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        g.classList.add('ring-2', 'ring-rose-400');
+        setTimeout(function () { g.classList.remove('ring-2', 'ring-rose-400'); }, 2500);
+        return false;
+      }
+    }
+    return true;
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Админка — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+  <h1 class="text-3xl font-extrabold">Панель администратора</h1>
+  <p class="text-slate-500 mt-1">Все пользователи, анкеты и результаты анализа.</p>
+
+  <!-- Статистика -->
+  <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
+    {% set cards = [
+      ('👤','Пользователи', stats.users, 'bg-brand-50 text-brand-700'),
+      ('📝','Анкеты', stats.submissions, 'bg-violet-50 text-violet-700'),
+      ('✅','Успешных анализов', stats.analyses_ok, 'bg-emerald-50 text-emerald-700'),
+      ('⚠️','Ошибок анализа', stats.analyses_err, 'bg-rose-50 text-rose-700')
+    ] %}
+    {% for icon, label, value, cls in cards %}
+      <div class="bg-white rounded-2xl border border-slate-200 p-5">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl {{ cls }}">{{ icon }}</div>
+        <div class="mt-3 text-3xl font-extrabold">{{ value }}</div>
+        <div class="text-sm text-slate-500">{{ label }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Анкеты -->
+  <h2 class="mt-10 text-xl font-bold">Анкеты и анализы</h2>
+  <div class="mt-4 bg-white rounded-2xl border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 text-slate-500 text-left">
+          <tr>
+            <th class="px-4 py-3 font-semibold">#</th>
+            <th class="px-4 py-3 font-semibold">Пользователь</th>
+            <th class="px-4 py-3 font-semibold">Дата</th>
+            <th class="px-4 py-3 font-semibold">Топ-направление</th>
+            <th class="px-4 py-3 font-semibold">Статус</th>
+            <th class="px-4 py-3 font-semibold"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for s in submissions %}
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium">{{ s.id }}</td>
+              <td class="px-4 py-3">
+                <a href="{{ url_for('admin.user_detail', user_id=s.user.id) }}" class="text-brand-700 hover:underline">
+                  {{ s.user.full_name or s.user.username }}
+                </a>
+                <span class="text-slate-400">@{{ s.user.username }}</span>
+              </td>
+              <td class="px-4 py-3 text-slate-500">{{ s.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+              <td class="px-4 py-3">{{ s.analysis.top_direction if s.analysis else '—' }}</td>
+              <td class="px-4 py-3">
+                {% if s.analysis and s.analysis.status == 'success' %}
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Успех</span>
+                {% elif s.analysis %}
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Ошибка</span>
+                {% else %}
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">—</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 text-right">
+                <a href="{{ url_for('admin.submission_detail', submission_id=s.id) }}" class="text-brand-600 font-medium hover:underline">Открыть →</a>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Пока нет анкет</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Пользователи -->
+  <h2 class="mt-10 text-xl font-bold">Пользователи</h2>
+  <div class="mt-4 bg-white rounded-2xl border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 text-slate-500 text-left">
+          <tr>
+            <th class="px-4 py-3 font-semibold">#</th>
+            <th class="px-4 py-3 font-semibold">Имя</th>
+            <th class="px-4 py-3 font-semibold">Логин</th>
+            <th class="px-4 py-3 font-semibold">Email</th>
+            <th class="px-4 py-3 font-semibold">Роль</th>
+            <th class="px-4 py-3 font-semibold">Анкет</th>
+            <th class="px-4 py-3 font-semibold">Регистрация</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for u in users %}
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3">{{ u.id }}</td>
+              <td class="px-4 py-3 font-medium">
+                <a href="{{ url_for('admin.user_detail', user_id=u.id) }}" class="hover:text-brand-700">{{ u.full_name or '—' }}</a>
+              </td>
+              <td class="px-4 py-3 text-slate-600">@{{ u.username }}</td>
+              <td class="px-4 py-3 text-slate-500">{{ u.email or '—' }}</td>
+              <td class="px-4 py-3">
+                {% if u.is_admin %}
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">admin</span>
+                {% else %}
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">user</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3">{{ u.submissions|length }}</td>
+              <td class="px-4 py-3 text-slate-500">{{ u.created_at.strftime('%d.%m.%Y') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
